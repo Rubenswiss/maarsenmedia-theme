@@ -4,7 +4,7 @@
  */
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'MM_THEME_VER', '1.0.0' );
+define( 'MM_THEME_VER', '1.0.1' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -22,17 +22,15 @@ add_action( 'after_setup_theme', function () {
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	wp_enqueue_style( 'mm-fonts', 'https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap', array(), null );
 	wp_enqueue_style( 'mm-main', get_template_directory_uri() . '/assets/main.css', array(), MM_THEME_VER );
 	wp_enqueue_script( 'mm-main', get_template_directory_uri() . '/assets/main.js', array(), MM_THEME_VER, true );
 } );
 
-add_filter( 'wp_resource_hints', function ( $urls, $rel ) {
-	if ( 'preconnect' === $rel ) {
-		$urls[] = array( 'href' => 'https://fonts.gstatic.com', 'crossorigin' );
-	}
-	return $urls;
-}, 10, 2 );
+/* Schriften liegen auf dem eigenen Server (keine Verbindung zu Google) */
+add_action( 'wp_head', function () {
+	$u = get_template_directory_uri() . '/assets/fonts/';
+	echo '<link rel="preload" href="' . esc_url( $u . 'Poppins-400.woff2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+}, 1 );
 
 /* Hilfen, falls das Core-Plugin fehlt */
 function mm_theme_lang() {
@@ -54,6 +52,17 @@ function mm_menu_fallback() {
 }
 
 /* Menü-Links ohne <ul>, damit sie in die Navigation passen */
+/** Rechtliche Seiten, falls kein Menü gesetzt ist (nur veröffentlichte Seiten) */
+function mm_legal_fallback() {
+	$en    = 'en' === mm_theme_lang();
+	$slugs = $en ? array( 'en/legal-notice', 'en/privacy-policy', 'en/terms' ) : array( 'impressum', 'datenschutzerklaerung', 'agb' );
+	foreach ( $slugs as $slug ) {
+		$p = get_page_by_path( $slug );
+		if ( ! $p && $en ) $p = get_page_by_path( basename( $slug ) );
+		if ( $p && 'publish' === $p->post_status ) printf( '<a href="%s">%s</a>', esc_url( get_permalink( $p ) ), esc_html( get_the_title( $p ) ) );
+	}
+}
+
 function mm_menu_links( $location ) {
 	$loc = $location . ( 'en' === mm_theme_lang() ? '_en' : '' );
 	if ( ! has_nav_menu( $loc ) ) {

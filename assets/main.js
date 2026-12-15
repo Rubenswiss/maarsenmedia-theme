@@ -75,12 +75,37 @@
     });
   }
 
-  /* Sichtbarkeits-Check (Anzeige zählt hoch) */
-  d.querySelectorAll("[data-gauge-btn]").forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      var g = d.getElementById(btn.getAttribute("data-gauge-btn")); if (!g) return;
-      var target = parseInt(g.dataset.value || "0", 10), n = 0, v = g.querySelector("strong");
-      var t = setInterval(function () { n += 2; if (n >= target) { n = target; clearInterval(t); } g.style.setProperty("--v", n); v.textContent = n; }, reduce ? 0 : 30);
+  /* Sichtbarkeits-Check (echte Prüfung über den Server) */
+  function setGauge(g, target) {
+    if (!g) return;
+    var v = g.querySelector("strong"), n = 0;
+    if (reduce) { g.style.setProperty("--v", target); v.textContent = target; return; }
+    var t = setInterval(function () { n += 2; if (n >= target) { n = target; clearInterval(t); } g.style.setProperty("--v", n); v.textContent = n; }, 30);
+  }
+  d.querySelectorAll("form[data-check]").forEach(function (f) {
+    var box = f.closest(".chk"), st = box.querySelector(".chk-status"), res = box.querySelector(".chk-result"), list = box.querySelector(".chk-list"), g = d.getElementById(f.dataset.gauge);
+    var labels = []; try { labels = JSON.parse(list.dataset.labels); } catch (e) {}
+    f.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var url = f.url.value.trim(); if (!url || f.classList.contains("busy")) return;
+      f.classList.add("busy"); box.classList.add("busy"); st.classList.remove("err"); st.textContent = st.dataset.wait;
+      res.classList.remove("in");
+      var body = new FormData(); body.append("action", "mmc_check"); body.append("nonce", f.dataset.nonce); body.append("url", url);
+      fetch(f.dataset.ajax, { method: "POST", body: body, credentials: "same-origin" }).then(function (r) { return r.json(); }).then(function (j) {
+        f.classList.remove("busy"); box.classList.remove("busy");
+        if (!j || !j.success) { st.classList.add("err"); st.textContent = (j && j.data && j.data.msg) || "Error"; return; }
+        st.textContent = "";
+        setGauge(g, j.data.score);
+        res.querySelector(".chk-url").textContent = j.data.url;
+        list.innerHTML = "";
+        j.data.items.forEach(function (it) {
+          var li = d.createElement("li"), b = d.createElement("b"), sp = d.createElement("span");
+          li.dataset.s = it.state; b.textContent = it.label + (labels[it.state] ? " – " + labels[it.state] : ""); sp.textContent = it.tip;
+          li.appendChild(b); li.appendChild(sp); list.appendChild(li);
+        });
+        res.hidden = false;
+        requestAnimationFrame(function () { requestAnimationFrame(function () { res.classList.add("in"); }); });
+      }).catch(function () { f.classList.remove("busy"); box.classList.remove("busy"); st.classList.add("err"); st.textContent = "Error"; });
     });
   });
 

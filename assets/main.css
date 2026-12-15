@@ -1,3 +1,8 @@
+@font-face{font-family:"Poppins";src:url(fonts/Poppins-400.woff2) format("woff2");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:"Poppins";src:url(fonts/Poppins-500.woff2) format("woff2");font-weight:500;font-style:normal;font-display:swap}
+@font-face{font-family:"Poppins";src:url(fonts/Poppins-600.woff2) format("woff2");font-weight:600;font-style:normal;font-display:swap}
+@font-face{font-family:"Poppins";src:url(fonts/Poppins-700.woff2) format("woff2");font-weight:700;font-style:normal;font-display:swap}
+@font-face{font-family:"Poppins";src:url(fonts/Poppins-800.woff2) format("woff2");font-weight:800;font-style:normal;font-display:swap}
 
 :root{color-scheme:light;--blue:#00abef;--ink:#07080a;--surface:#f4f5f6;--muted:#707781;--line:rgba(7,8,10,.1);--smooth:cubic-bezier(.22,1,.36,1);--out:cubic-bezier(.2,.8,.2,1);--bounce:cubic-bezier(.22,.9,.3,1)}
 *{box-sizing:border-box;min-width:0}
@@ -7,7 +12,10 @@ h1,h2,h3{font-family:"Garet","Poppins",sans-serif;font-weight:800;letter-spacing
 h1{font-size:clamp(40px,6.4vw,84px)}h2{font-size:clamp(32px,4.6vw,58px)}h3{font-size:22px;letter-spacing:-.02em}
 p{margin:0 0 1em}a{color:inherit}
 .wrap{width:min(1240px,100% - 40px);margin:auto}
-.sec{padding:clamp(64px,9vw,120px) 0;position:relative}
+.sec{padding:clamp(44px,5.5vw,80px) 0;position:relative}
+/* Zwei helle Module hintereinander: nur ein Abstand */
+.sec.tint{background:var(--surface)}
+.sec:not(.dark):not(.tint)+.sec:not(.dark):not(.tint){padding-top:0}
 .kicker{font-size:13px;font-weight:600;color:var(--muted);margin-bottom:14px;display:block}
 .lead{font-size:clamp(17px,1.6vw,20px);color:#3b4148;max-width:620px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:15px 24px;border-radius:999px;background:var(--ink);color:#fff;font-weight:600;font-size:14px;text-decoration:none;border:0;cursor:pointer;font-family:inherit;transition:transform .25s ease,background .25s ease}
@@ -257,3 +265,29 @@ main.site{padding-top:68px}
 .formmsg{padding:18px 20px;border-radius:14px;background:#e7f7fd;margin-bottom:14px}
 .hp{position:absolute!important;left:-9999px!important}
 @media(max-width:980px){.nav a.lang{font:600 14px Poppins,sans-serif;letter-spacing:0;color:#8a939d;margin-top:14px}}
+
+/* Sichtbarkeits-Check */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.chk-form{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;max-width:560px}
+.chk-form input{flex:1 1 240px;font:inherit;font-size:16px;padding:14px 20px;border-radius:999px;border:1px solid var(--line);background:#fff;outline:none;transition:border-color .25s ease,box-shadow .25s ease}
+.chk-form input:focus{border-color:var(--blue);box-shadow:0 0 0 4px rgba(0,171,239,.15)}
+.chk-form.busy .btn{opacity:.5;pointer-events:none}
+.chk-status{min-height:1.6em;margin-top:12px;font-size:14px;color:var(--muted)}
+.chk-status.err{color:#c8102e}
+.chk{row-gap:28px}
+.chk-gauge{display:grid;place-items:center}
+.chk-gauge .gauge strong{animation:none}
+.chk-form.busy~* .gauge,.chk.busy .gauge{animation:chkspin 1.2s linear infinite}
+@keyframes chkspin{50%{opacity:.45}}
+.chk-result{grid-column:1/-1;opacity:0;transform:translateY(28px);transition:opacity .75s ease,transform .75s var(--smooth)}
+.chk-result.in{opacity:1;transform:none}
+.chk-url{font-size:13px;color:var(--muted);word-break:break-all}
+.chk-list{list-style:none;margin:0 0 22px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.chk-list li{background:var(--surface);border-radius:18px;padding:16px 18px 16px 52px;position:relative;font-size:14px;line-height:1.5}
+.chk-list li b{display:block;font-size:15px;margin-bottom:2px}
+.chk-list li span{color:var(--muted)}
+.chk-list li::before{content:"";position:absolute;left:18px;top:19px;width:20px;height:20px;border-radius:50%;background:#c8102e}
+.chk-list li[data-s="1"]::before{background:#f2a900}
+.chk-list li[data-s="2"]::before{background:#1fa363}
+.chk-list li[data-s="2"] span{display:none}
+.chk-note{font-size:14px;color:var(--muted);max-width:720px}

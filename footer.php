@@ -12,7 +12,7 @@ $mm_en = 'en' === mm_theme_lang();
 	</div>
 	<div><b><?php echo $mm_en ? 'Services' : 'Leistungen'; ?></b><?php if ( ! mm_menu_links( 'footer' ) ) mm_menu_fallback(); ?></div>
 	<?php if ( function_exists( 'mm_footer_regions' ) ) mm_footer_regions(); ?>
-	<div><b><?php echo $mm_en ? 'Legal' : 'Rechtliches'; ?></b><?php mm_menu_links( 'legal' ); ?></div>
+	<div><b><?php echo $mm_en ? 'Legal' : 'Rechtliches'; ?></b><?php if ( ! mm_menu_links( 'legal' ) ) mm_legal_fallback(); ?></div>
 </div><small>© <?php echo esc_html( gmdate( 'Y' ) . ' ' . mm_theme_opt( 'company', 'Maarsen Media' ) ); ?></small></div></footer>
 <?php wp_footer(); ?>
 </body>
